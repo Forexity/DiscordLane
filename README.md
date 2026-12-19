@@ -1,7 +1,7 @@
 # DiscordLane (`discordlane`) v0.1.0
 
-**Türkiye'deki oyuncular için, çekirdek sürücüsü (WinDivert) kullanmadan yalnızca Discord'u açan,
-hafif ve açık kaynaklı bir Windows aracı.**
+**Türkiye'deki oyuncular için, saf Rust ile (sıfır harici kütüphane) yazılmış, çekirdek sürücüsü (WinDivert)
+kullanmadan yalnızca Discord'u açan, son derece hafif (~843 KB, boşta ~4 MB özel RAM / ~%0 CPU) ve açık kaynaklı bir Windows aracı.**
 
 Discord Masaüstü ve Web için TCP bağlantılarını aktarır. **Ses ve Go Live kapsam dışındadır:**
 ses sunucuları (`*.discord.media`) izin listesinde değildir ve UDP trafiği aktarılmaz; İSS'niz
@@ -346,8 +346,13 @@ yalnızca ZIP içindeki kopyalara yerleştirir. Bit düzeyinde tekrarlanabilir d
 
 ## Kaynak kullanımı
 
+Saf **Rust** ile sıfır harici bağımlılıkla yazıldığı için ek çalışma zamanı (Electron, .NET, JVM vb.)
+gerektirmez ve arka planda yok denecek kadar az sistem kaynağı tüketir:
+
 | Ölçüt | Değer |
 | --- | --- |
+| Dil / ikili boyut | Saf Rust, 0 harici crate, tek ikili dosya (~843 KB) |
+| Bellek ve CPU *(gözlenen)* | Boşta/normal kullanımda ~3–5 MB özel RAM (~10–15 MB Working Set) ve ~%0 CPU *(aktif bağlantı sayısına göre değişebilir)* |
 | TLS | En fazla 512 bağlantı. ClientHello okuma süresi 10 saniye, mesaj 64 KiB, kayıt sayısı en çok 2.048. |
 | HTTP | Etkinse dinleyici başına 64 bağlantı. İki HTTP dinleyicisi ve TLS ile en çok 640 bağlantı. |
 | Aktarım | Bekleyen veri 60 saniye yazılamazsa bağlantı kapatılır. Sessiz ve açık WebSocket oturumlarında bu sayaç çalışmaz. |
@@ -459,7 +464,8 @@ genel test ve temel hedefler için ortak bir bölme modu denetimi başarılıysa
 
 ## English TL;DR
 
-**DiscordLane (`discordlane`)** is a small, open-source, **kernel-driver-free** Windows tool that
+**DiscordLane (`discordlane`)** is a lightweight (~843 KB, ~4 MB private RAM / near-0% idle CPU),
+pure-Rust (zero third-party crates), open-source, **kernel-driver-free** Windows tool that
 forwards **Discord** TCP connections on networks that use DNS
 poisoning and SNI-based DPI. It maps 16 Discord host names to a local loopback forwarder via the
 `hosts` file, resolves real addresses with DNS-over-HTTPS, and splits the first TLS ClientHello
