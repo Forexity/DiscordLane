@@ -1,0 +1,137 @@
+name: Windows release
+
+'on':
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag (for example v0.1.0)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+    with:
+      release_tag: ${{ inputs.tag || github.ref_name }}
+      # A tag push builds exactly the pushed commit. A manual run resolves and pins the tag.
+      release_commit: ${{ github.event_name == 'push' && github.sha || '' }}
+
+  publish:
+    needs: verify
+    runs-on: windows-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ needs.verify.outputs.commit }}
+          persist-credentials: false
+
+      - name: Check immutable checkout against the verified source
+        env:
+          VERIFIED_COMMIT: ${{ needs.verify.outputs.commit }}
+        run: |
+          $current = git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $current -cne $env:VERIFIED_COMMIT) { throw 'Release tag changed during CI' }
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: verified-discordlane-win64
+          path: ${{ runner.temp }}/discordlane-release-input
+
+      - name: Package release and generate SHA256SUMS.txt
+        env:
+          VERIFIED_SHA256: ${{ needs.verify.outputs.sha256 }}
+        shell: python
+        run: |
+          import hashlib
+          import os
+          import shutil
+          import zipfile
+          from pathlib import Path
+
+          temp = Path(os.environ["RUNNER_TEMP"])
+          exe = temp / "discordlane-release-input" / "discordlane.exe"
+          assets = temp / "discordlane-release-assets"
+          assets.mkdir()
+          def sha256(path):
+              return hashlib.sha256(path.read_bytes()).hexdigest()
+
+          exe_hash = sha256(exe)
+          if exe_hash != os.environ["VERIFIED_SHA256"].lower():
+              raise ValueError("Downloaded executable differs from the CI-verified build")
+          shutil.copyfile(exe, assets / "discordlane.exe")
+          archive = assets / f"DiscordLane-{os.environ['RELEASE_TAG']}-win64.zip"
+          docs = ["README.md", "LICENSE", "SECURITY.md"]
+          names = {"kur.bat", "durum.bat", "kaldir.bat", "windivert-temizle.bat"}
+          scripts = [Path("scripts") / name for name in sorted(names)]
+          if {p.name for p in Path("scripts").glob("*.bat")} != names:
+              raise ValueError("Unexpected launcher inventory")
+          def check_batch(data):
+              lines = data.decode("utf-8").split("\r\n")
+              if data.startswith(b"\xef\xbb\xbf") or len(lines) < 2 or lines[-1] or not data.strip():
+                  raise ValueError("Expected BOM-free UTF-8 with CRLF")
+              if any("\n" in line or "\r" in line or (not line.isascii() and not line.lstrip().startswith("echo ")) for line in lines):
+                  raise ValueError("Invalid command encoding or line ending")
+          with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
+              z.write(exe, "discordlane.exe")
+              for name in docs:
+                  z.write(name, name)
+              for script in scripts:
+                  data = script.read_bytes()
+                  check_batch(data)
+                  if data.count(b"@DLANE_SHA256@") != 1:
+                      raise ValueError(f"Expected one launcher pin: {script}")
+                  z.writestr(script.as_posix(), data.replace(b"@DLANE_SHA256@", exe_hash.encode("ascii")))
+
+          with zipfile.ZipFile(archive) as z:
+              expected = {"discordlane.exe", *docs, *(s.as_posix() for s in scripts)}
+              if len(z.namelist()) != len(expected) or set(z.namelist()) != expected or z.testzip() is not None:
+                  raise ValueError("Release ZIP contents failed verification")
+              if hashlib.sha256(z.read("discordlane.exe")).hexdigest() != exe_hash:
+                  raise ValueError("Archived discordlane.exe failed verification")
+              for script in scripts:
+                  data = z.read(script.as_posix())
+                  check_batch(data)
+                  if data != script.read_bytes().replace(b"@DLANE_SHA256@", exe_hash.encode("ascii")):
+                      raise ValueError(f"Invalid packaged launcher: {script}")
+          if sha256(assets / "discordlane.exe") != exe_hash:
+              raise ValueError("Standalone executable failed verification")
+
+          sums = f"{exe_hash}  discordlane.exe\n{sha256(archive)}  {archive.name}\n"
+          (assets / "SHA256SUMS.txt").write_bytes(sums.encode("ascii"))
+          print(sums)
+
+      - name: Publish verified assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERIFIED_COMMIT: ${{ needs.verify.outputs.commit }}
+        run: |
+          $assets = Join-Path $env:RUNNER_TEMP 'discordlane-release-assets'
+          $zip = Join-Path $assets "DiscordLane-$env:RELEASE_TAG-win64.zip"
+          $ErrorActionPreference = 'Stop'
+          $ref = gh api "repos/$env:GITHUB_REPOSITORY/git/ref/tags/$env:RELEASE_TAG" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $ref.ref -cne "refs/tags/$env:RELEASE_TAG") { throw 'Cannot resolve release tag' }
+          $object = $ref.object
+          for ($i = 0; $i -lt 8 -and $object.type -ceq 'tag'; $i++) {
+            if ($object.sha -cnotmatch '^[0-9a-f]{40}$') { throw 'Malformed tag object' }
+            $tag = gh api "repos/$env:GITHUB_REPOSITORY/git/tags/$($object.sha)" | ConvertFrom-Json
+            if ($LASTEXITCODE -ne 0) { throw 'Cannot resolve annotated tag' }
+            $object = $tag.object
+          }
+          if ($object.type -cne 'commit' -or $object.sha -cne $env:VERIFIED_COMMIT) { throw 'Release tag moved after CI' }
+          $extra = @()
+          if ($env:RELEASE_TAG -match '-') { $extra += '--prerelease' }
+          gh release create $env:RELEASE_TAG $zip "$assets/discordlane.exe" "$assets/SHA256SUMS.txt" --verify-tag --repo $env:GITHUB_REPOSITORY --title "DiscordLane $env:RELEASE_TAG" --generate-notes @extra

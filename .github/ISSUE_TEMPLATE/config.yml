@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Güvenlik açığı bildirimi (Özel / Private Vulnerability Reporting)
+    url: https://github.com/Forexity/DiscordLane/security/advisories/new
+    about: Güvenlik açıklarını herkese açık Issue olarak değil, GitHub'ın özel bildirim kanalından iletin.
+  - name: Soru-Cevap ve Kurulum Yardımı (Discussions)
+    url: https://github.com/Forexity/DiscordLane/discussions
+    about: Genel kurulum soruları ve destek için Discussions Q&A bölümünü kullanın.

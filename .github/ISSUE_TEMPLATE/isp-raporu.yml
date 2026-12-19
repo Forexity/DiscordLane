@@ -1,0 +1,93 @@
+name: İSS uyumluluk raporu / ISP compatibility report
+description: discordlane probe çıktısını İSS adınızla birlikte paylaşın
+title: "[İSS] <İSS adı> - <çalışıyor/kısmi/çalışmıyor>"
+labels: ["isp-raporu"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Bu formu doldurmadan önce **GoodbyeDPI, zapret (`winws`), VPN, Cloudflare WARP ve tarayıcı proxy eklentilerini kapatın**.
+        Çıktıyı ekran görüntüsü yerine **metin** olarak yapıştırın. Kişisel IP adresinizi, tam `hosts` dosyanızı veya hesap bilgilerinizi paylaşmayın.
+  - type: dropdown
+    id: isp
+    attributes:
+      label: İnternet Servis Sağlayıcı (İSS)
+      options:
+        - Türk Telekom
+        - Superonline
+        - Vodafone Net
+        - TurkNet
+        - Türksat Kablonet
+        - Millenicom
+        - D-Smart
+        - Turkcell Mobil
+        - Vodafone Mobil
+        - Türk Telekom Mobil
+        - Diğer (aşağıda belirtin)
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Bağlantı türü
+      options:
+        - Fiber
+        - VDSL / ADSL
+        - Kablo
+        - Mobil / Hotspot
+        - Diğer
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: discordlane --version çıktısı
+      placeholder: discordlane 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows sürümü (winver)
+      placeholder: Windows 11 24H2 (26100.xxxx)
+    validations:
+      required: true
+  - type: checkboxes
+    id: preconditions
+    attributes:
+      label: Test ortamı doğrulaması
+      options:
+        - label: Test sırasında GoodbyeDPI / zapret / VPN / WARP / proxy KAPALIYDI
+          required: true
+        - label: discordlane kurulu değilken Discord bu ağda gerçekten açılmıyordu
+          required: false
+  - type: textarea
+    id: probe_output
+    attributes:
+      label: discordlane probe çıktısı (tamamı)
+      description: scripts\durum.bat veya PowerShell discordlane probe çıktısının tamamını metin olarak yapıştırın.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: selected_mode
+    attributes:
+      label: Kurulumda seçilen bölme modu (isteğe bağlı)
+      placeholder: "Recommended mode for your ISP: mid-sni"
+  - type: checkboxes
+    id: results
+    attributes:
+      label: Kurulumdan sonra çalışan bileşenler
+      options:
+        - label: Discord Masaüstü (giriş ve mesajlaşma)
+        - label: Tarayıcı (discord.com/app)
+        - label: Görsel önizlemeleri ve dosya yükleme
+        - label: Ses kanalı (5+ dakika — *.discord.media ve UDP ağınıza bağlıdır)
+        - label: Go Live / ekran paylaşımı
+        - label: Bilgisayarı yeniden başlattıktan sonra kendiliğinden çalışma
+        - label: Discord güncellemesi veya temiz kurulum
+  - type: textarea
+    id: notes
+    attributes:
+      label: Ek notlar (isteğe bağlı)
+      description: İSS listesinde "Diğer" seçtiyseniz İSS adınızı, ayrıca antivirüs, oyun/anti-cheat gözlemleri veya şehir bilginizi buraya yazabilirsiniz (kişisel veri eklemeyin).

@@ -1,0 +1,24 @@
+name: Güvenlik iletişim talebi / Security contact request
+description: Yalnızca GitHub'ın özel güvenlik bildirimi kullanılamıyorsa teknik ayrıntı VERMEDEN özel kanal isteyin
+title: "Security contact request"
+labels: ["security"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Önce bunu deneyin:** Depodaki **Security** sekmesinden **Report a vulnerability** seçeneğini kullanarak özel güvenlik bildirimi açın.
+        Bu formu **yalnızca** özel bildirim seçeneği kullanılamıyorsa kullanın ve **hiçbir teknik ayrıntı, istismar adımı veya hassas bilgi yazmayın**.
+  - type: checkboxes
+    id: no_details
+    attributes:
+      label: Onay
+      options:
+        - label: Bu herkese açık talepte hiçbir teknik güvenlik ayrıntısı paylaşmadığımı onaylıyorum
+          required: true
+  - type: textarea
+    id: contact
+    attributes:
+      label: Kısa iletişim notu (teknik ayrıntısız)
+      placeholder: Özel bir güvenlik bildirimi için iletişim kanalı rica ediyorum.
+    validations:
+      required: true

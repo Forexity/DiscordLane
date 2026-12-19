@@ -1,0 +1,63 @@
+name: Hata bildirimi / Bug report
+description: Kurulum, kaldırma, başlatıcı veya çalışma zamanı sorunu bildirin
+title: "[Hata] "
+labels: ["hata"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Güvenlik açığı bildirmeyin!** Güvenlik sorunları için herkese açık Issue açmak yerine deponun **Security → Report a vulnerability** sekmesini kullanın (ayrıntılar: `SECURITY.md`).
+        Kişisel IP adresinizi, tam `hosts` dosyanızı veya hesap/token bilgilerinizi paylaşmayın.
+  - type: input
+    id: version
+    attributes:
+      label: discordlane --version çıktısı
+      placeholder: discordlane 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows sürümü (winver)
+      placeholder: Windows 11 24H2 (26100.xxxx)
+    validations:
+      required: true
+  - type: dropdown
+    id: entry_point
+    attributes:
+      label: Hangi betik veya komutla sorun yaşadınız?
+      options:
+        - scripts\kur.bat
+        - scripts\durum.bat
+        - scripts\kaldir.bat
+        - scripts\windivert-temizle.bat
+        - PowerShell discordlane.exe komutu
+        - Diğer
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Ne yaptınız ve ne oldu?
+      description: Adım adım ne yaptığınızı, beklediğiniz sonucu ve aldığınız hatayı yazın.
+    validations:
+      required: true
+  - type: textarea
+    id: status_output
+    attributes:
+      label: scripts\durum.bat veya discordlane status / konsol çıktısı
+      description: Tam konsol metnini yapıştırın (kullanıcı adınızı isterseniz `<USER>` şeklinde gizleyebilirsiniz).
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: log_tail
+    attributes:
+      label: discordlane.log son 50 satırı (varsa, isteğe bağlı)
+      description: C:\ProgramData\discordlane\logs\discordlane.log dosyasının yalnızca son 50 satırı (yalnızca çalışma satırları ve Discord alan adları içerir).
+      render: text
+  - type: input
+    id: security_software
+    attributes:
+      label: Antivirüs / güvenlik yazılımı ve diğer ağ araçları (isteğe bağlı)
+      placeholder: Windows Defender, GoodbyeDPI (kapalı), VPN yok

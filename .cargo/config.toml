@@ -1,0 +1,4 @@
+# Always link with Rust's bundled self-contained MinGW toolchain on x86_64-pc-windows-gnu
+# so ambient system gcc/MSYS2 installations on PATH cannot alter CRT DLL imports.
+[target.x86_64-pc-windows-gnu]
+rustflags = ["-C", "link-self-contained=yes"]
