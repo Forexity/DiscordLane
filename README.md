@@ -13,27 +13,29 @@ Windows 10 (1607 ve sonrası) veya Windows 11, 64 bit gerektirir.
 
 ---
 
-## Hızlı başlangıç (5 önemli nokta)
+## 1 Dakikada Kurulum (Normal Kullanıcılar İçin)
 
-1. **Doğru dosyayı indirin:** Resmî [Releases](https://github.com/Forexity/DiscordLane/releases)
-   sayfasından (`https://github.com/Forexity/DiscordLane/releases`) `Source code (zip)`
-   dosyasını **değil**, `DiscordLane-v0.1.0-win64.zip` paketini (ve doğrulama için
-   `SHA256SUMS.txt` dosyasını) indirin.
-2. **Önce doğrulayıp doğru klasöre çıkarın:** ZIP dosyasının SHA-256 özetini ayıklamadan önce
-   [doğrulayın](#smartscreen-ve-doğrulama). Ardından ZIP'in içinden doğrudan çalıştırmadan
-   **Tümünü ayıkla** ile `İndirilenler` veya `%USERPROFILE%\DiscordLane` gibi kişisel
-   bir yerel klasöre çıkarın. `C:\` / `D:\` sürücü kökleri (başka kullanıcıların yazma izni
-   nedeniyle) ve OneDrive senkronlu Masaüstü (bulut yer tutucusu nedeniyle) güvenlik gereği
-   reddedilir.
-3. **Diğer DPI/VPN araçlarını önceden kapatın:** Kurulumdan önce GoodbyeDPI, zapret (`winws`),
-   VPN, Cloudflare WARP ve tarayıcı proxy eklentilerini geçici olarak kapatın. Aksi hâlde
-   otomatik mod seçimi (`discordlane probe`) yanlış bölme modunu seçebilir.
-4. **`discordlane.exe`'ye değil `scripts\kur.bat`'a çift tıklayın:** `discordlane.exe` komut satırı aracıdır;
-   doğrudan çift tıklandığında kullanım bilgisini yazdırıp hemen kapanır.
-5. **UAC penceresinde Windows PowerShell görünmesi normaldir:** `kur.bat` yönetici izni
-   isterken uzun `-EncodedCommand` parametreli `Windows PowerShell` açılır. Betik, güvenlik
-   nedeniyle kendini tek seferde belleğe yükleyip diskten tekrar okumamak ve `%` içeren klasör
-   yollarını güvenle aktarmak için bu yöntemi kullanır.
+1. **İndir:** [Releases sayfasından](https://github.com/Forexity/DiscordLane/releases) en üstteki **`DiscordLane-...-win64.zip`** dosyasını indir *(alttaki `Source code (zip)` dosyasını **indirme**)*.
+2. **Eski aracı kapat:** Bilgisayarında **GoodbyeDPI, zapret (`winws`), VPN veya Cloudflare WARP** çalışıyorsa geçici olarak kapat *(eski klasörünü şimdilik silme)*.
+3. **Klasöre çıkar:** İndirdiğin `.zip` dosyasına sağ tıkla → **Tümünü ayıkla** → **`İndirilenler`** (veya `%USERPROFILE%\DiscordLane`) klasörüne çıkar.
+   *(ZIP'in içinden doğrudan çalıştırma; `C:\` / `D:\` köküne veya OneDrive senkronlu Masaüstü'ne çıkarma.)*
+4. **Kur:** Çıkan klasörde **`scripts`** klasörünü aç ve **`kur.bat`** dosyasına çift tıkla *(kök klasördeki `discordlane.exe`'ye değil!)*.
+   - **SmartScreen** *"Windows kişisel bilgisayarınızı korudu"* derse → **Ek bilgi → Yine de çalıştır** *(açık kaynak ve imzasız olduğu için normaldir; VirusTotal linkleri sürüm sayfasındadır)*.
+   - **Yönetici izni (UAC)** sorulduğunda **Evet** de *(pencerede `-EncodedCommand` parametreli `Windows PowerShell` görünmesi beklenen güvenlik davranışıdır)*.
+   - Kurulum bitince ekrandaki pencereyi bir tuşa basarak kapat.
+5. **Discord'u yeniden başlat:** Sağ alttaki sistem tepsisinden (saatin yanındaki ok) Discord'a sağ tıkla → **Quit / Çıkış** de ve Discord'u tekrar aç. **Hazır!**
+
+### Paket İçindeki 4 Hazır Dosya (`scripts\`)
+
+| Dosya | Ne işe yarar? | Yönetici |
+| --- | --- | --- |
+| `scripts\kur.bat` | Bağlantıyı test eder, kurar ve durumu gösterir | Evet (kendisi ister) |
+| `scripts\durum.bat` | Çalışıyor mu diye kontrol eder | Hayır |
+| `scripts\kaldir.bat` | Onay (`E/H`) sonrası tamamen kaldırır | Evet (kendisi ister) |
+| `scripts\windivert-temizle.bat` | İstersen eski GoodbyeDPI sürücüsünü temizler | Evet (kendisi ister) |
+
+> **İpucu:** İleride tek tıkla kaldırmak veya durum kontrolü yapmak için ayıkladığın klasörü silmeden saklayabilirsin. Güncelleme otomatik değildir; yeni sürüm çıktığında yeni paketteki `scripts\kur.bat`'ı çalıştırman yeterli.  
+> *İsteğe bağlı [SHA-256 doğrulama](#smartscreen-ve-doğrulama), [PowerShell ile kurulum](#powershell-kurulumu-ve-teknik-ayrıntılar) ve [güvenlik modeli](SECURITY.md) aşağıdadır.*
 
 ---
 
@@ -104,7 +106,7 @@ Uygulama ve oyun sürümlerini içeren canlı bir uyumluluk matrisi henüz yoktu
 
 | İSS | Durum | Notlar |
 | --- | --- | --- |
-| Türk Telekom (AS9121) | *v0.1.0 topluluk testi bekleniyor* | Önceki geliştirme sürümünde `mid-sni` ile gözlemlendi; bu sürümde yeniden doğrulanmadı. |
+| Türk Telekom (AS9121) | ✅ `v0.1.0-beta.1` doğrulandı *(geliştirici testi, 2026-12-20)* | `multi-record` otomatik seçildi; Masaüstü ve Web sorunsuz açıldı (ek kullanıcı testleri bekleniyor) |
 | Superonline | *Topluluk testi bekleniyor* | `discordlane probe` ile otomatik mod algılama desteklenir |
 | Kablonet | *Topluluk testi bekleniyor* | `discordlane probe` ile otomatik mod algılama desteklenir |
 | Vodafone | *Topluluk testi bekleniyor* | `discordlane probe` ile otomatik mod algılama desteklenir |
@@ -119,7 +121,7 @@ Farklı bir İSS kullanıyorsanız önce GoodbyeDPI, zapret, VPN ve WARP'ı kapa
 
 ---
 
-## Kurulum
+## PowerShell Kurulumu ve Teknik Ayrıntılar
 
 Sürüm dosyaları yalnızca resmî [Releases](https://github.com/Forexity/DiscordLane/releases)
 sayfasındadır *(kararlı sürüm için [Latest](https://github.com/Forexity/DiscordLane/releases/latest); ön sürüm/beta dönemlerinde doğrudan ilgili sürüm sayfasını açın)*:
@@ -133,60 +135,8 @@ sayfasındadır *(kararlı sürüm için [Latest](https://github.com/Forexity/Di
 > GitHub'ın otomatik eklediği **Source code (zip)** / **Source code (tar.gz)** dosyalarında
 > `discordlane.exe` yoktur ve içlerindeki `.bat` dosyaları sürüm özeti içermeyen şablonlardır.
 
-### A) Oyuncular için: çift tıkla kur
-
-1. `DiscordLane-v0.1.0-win64.zip` ve `SHA256SUMS.txt` dosyalarını indirin ve ayıklamadan
-   önce ZIP dosyasını [doğrulayın](#smartscreen-ve-doğrulama).
-2. Varsa GoodbyeDPI, zapret (`winws`), VPN, WARP ve tarayıcı proxy eklentilerini geçici olarak
-   kapatın (eski klasörleri henüz silmeyin).
-3. Zip'e sağ tıklayıp **Tümünü ayıkla** deyin (zip'in içinden doğrudan çalıştırmayın) ve
-   `İndirilenler` veya `%USERPROFILE%\DiscordLane` gibi kişisel bir yerel klasöre
-   çıkarın (OneDrive senkronlu Masaüstü veya sürücü kökü kullanmayın).
-4. Çıkan klasördeki `scripts\kur.bat` dosyasına çift tıklayın. Önce bağlantınız yönetici izni
-   olmadan test edilir; ardından kurulum için **Kullanıcı Hesabı Denetimi (UAC)** penceresi açılır.
-   Pencerede `-EncodedCommand` parametreli **Windows PowerShell** görünmesi beklenen güvenlik
-   davranışıdır — **Evet**'i seçin.
-5. Betik sırasıyla şunları yapar ve pencereyi siz kapatana kadar açık tutar:
-   - `discordlane probe` — salt okunur canlı test,
-   - `discordlane install --http-redirect` — İSS'nize en uygun bölme modunu otomatik seçerek kurar,
-   - `discordlane status` — son durumu gösterir.
-6. Kurulumdan sonra Discord'u sistem tepsisinden tamamen kapatıp yeniden açın, tarayıcıda
-   `discord.com/app` adresini ve ses kanalını ayrı ayrı deneyin (isterseniz oynadığınız oyunlarla
-   uyumluluğu da ayrıca sınayın).
-
-> **Paketi saklayın:** İleride `scripts\kaldir.bat` veya `scripts\durum.bat` kullanmak için
-> çıkardığınız klasörü saklamanız (veya gerektiğinde aynı doğrulanmış sürüm ZIP'ini yeniden
-> indirmeniz) önerilir. Güncelleme otomatik değildir; yeni bir sürüm çıktığında yeni paketteki
-> `scripts\kur.bat` dosyasını çalıştırabilirsiniz.
-
-| Betik | Ne yapar? | Yönetici |
-| --- | --- | --- |
-| `scripts\kur.bat` | Test → kurulum → durum | Evet (kendisi ister) |
-| `scripts\durum.bat` | Sürüm, durum ve salt okunur canlı test | Hayır |
-| `scripts\kaldir.bat` | Onay (`E/H`) sonrası tamamen kaldırır | Evet (kendisi ister) |
-| `scripts\windivert-temizle.bat` | Onay sonrası eski GoodbyeDPI WinDivert sürücüsünü kaldırır | Evet (kendisi ister) |
-
-Betikler yalnızca doğrulanmış release ZIP’inin kökündeki `discordlane.exe` dosyasını çalıştırır.
-Çalıştırmadan ve UAC yükseltmesinden önce paket klasörü, sürücü kökünün altındaki üst dizinler,
-betik ve `discordlane.exe` üzerindeki ACL izinleri, yeniden ayrıştırma (junction/symlink) öznitelikleri
-ve `discordlane.exe` SHA-256 özeti açık okuma tanıtıcısı üzerinden doğrulanır; doğrulanan kopya özel bir
-geçici klasöre alınarak çalıştırılır. Dizinin başka kullanıcılar tarafından yazılabildiği
-paylaşımlarda ve ağ yollarında işlem reddedilir (`%` gibi özel karakterler içeren yerel yollar
-kodlanmış veri olarak aktarıldığı için desteklenir). Paketi kendi hesabınıza
-ait özel bir klasöre (örneğin `%USERPROFILE%\DiscordLane` veya `İndirilenler`) çıkarın.
-Yükseltilen işlem tamamlandığında ilk pencere sonucu devralır. Kurulum başarılı olsa bile
-son durum sorgusu okunamazsa betik uyarı gösterir ve sıfırdan farklı sonuç döndürür.
-
-`kur.bat` yalnızca doğrulanmış bir 80 numaralı HTTP portu çakışması veya temiz geri yükleme
-sonrası yalnızca HTTP dinleyicisinin zaman aşımına uğraması durumunda (çıkış kodu `3`) HTTP
-yönlendirmesini kapatarak tekrar denemeyi önerir; geri yükleme veya diğer hatalarda
-otomatik yeniden kurulum önermez. Yönlendirici kapalıysa şifresiz
-`http://discord.com` / `http://discord.gg/…` bağlantıları 80 numaralı portu dinleyen yerel
-programa gider (HTTPS bağlantıları etkilenmez). İsteğe bağlı yönlendirici,
-`http://discord.gg/…` dahil izin listesindeki Discord adlarına gelen uygun GET ve HEAD
-isteklerine HTTPS adresini içeren geçici bir 302 yanıtı verir.
-
-### B) PowerShell ile kurulum
+<details>
+<summary><strong>PowerShell ile kurulum (CLI kullanıcıları için)</strong></summary>
 
 **Yönetici olarak** açılmış bir PowerShell'de (Windows 11: Başlat'a sağ tık → *Terminal
 (Yönetici)*), zip'i çıkardığınız klasöre geçin:
@@ -205,6 +155,33 @@ sırasında dinleyiciler ortak 240 saniyelik yeniden deneme aralığını payla�
 görevin başlaması ve sahiplik sorguları için 45 saniye ek pay bırakır. Yükseltme
 başarısız olursa önceki EXE ve görev tanımı geri yüklenmeye çalışılır. Kısmi hatalarda
 [el ile kurtarma](SECURITY.md#uninstalling-and-manual-recovery) bölümünü izleyin.
+
+</details>
+
+<details>
+<summary><strong>Betik güvenlik kontrolleri ve HTTP yönlendirme ayrıntıları</strong></summary>
+
+Betikler yalnızca doğrulanmış release ZIP’inin kökündeki `discordlane.exe` dosyasını çalıştırır.
+Çalıştırmadan ve UAC yükseltmesinden önce paket klasörü, sürücü kökünün altındaki üst dizinler,
+betik ve `discordlane.exe` üzerindeki ACL izinleri, yeniden ayrıştırma (junction/symlink) öznitelikleri
+ve `discordlane.exe` SHA-256 özeti açık okuma tanıtıcısı üzerinden doğrulanır; doğrulanan kopya özel bir
+geçici klasöre alınarak çalıştırılır. Dizinin başka kullanıcılar tarafından yazılabildiği
+paylaşımlarda ve ağ yollarında işlem reddedilir (`%` gibi özel karakterler içeren yerel yollar
+kodlanmış veri olarak aktarıldığı için desteklenir). Paketi kendi hesabınıza
+ait özel bir klasöre (örneğin `%USERPROFILE%\DiscordLane` veya `İndirilenler`) çıkarın.
+Yükseltilen işlem tamamlandığında ilk pencere sonucu devralır. Kurulum başarılı olsa bile
+son durum sorgusu okunamazsa betik uyarı gösterir ve sıfırdan farklı sonuç döndürür.
+
+`kur.bat` yalnızca doğrulanmış bir 80 numaralı HTTP portu çakışması veya temiz geri yükleme
+sırasında yalnızca HTTP dinleyicisinin zaman aşımına uğraması durumunda (çıkış kodu `3`) HTTP
+yönlendirmesini kapatarak tekrar denemeyi önerir; geri yükleme veya diğer hatalarda
+otomatik yeniden kurulum önermez. Yönlendirici kapalıysa şifresiz
+`http://discord.com` / `http://discord.gg/…` bağlantıları 80 numaralı portu dinleyen yerel
+programa gider (HTTPS bağlantıları etkilenmez). İsteğe bağlı yönlendirici,
+`http://discord.gg/…` dahil izin listesindeki Discord adlarına gelen uygun GET ve HEAD
+isteklerine HTTPS adresini içeren geçici bir 302 yanıtı verir.
+
+</details>
 
 ---
 
